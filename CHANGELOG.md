@@ -1,3 +1,9 @@
+## [0.4.1]
+
+- Fixed: a file that cannot be read is refused with its path (`cannot read <path>: …`), not a `name is not defined` error.
+- Fixed: a rule file whose name has spaces (or another character `FileName` allows) now reads, writes and evaluates; the `path` check refused what the listing showed.
+- Evaluating a file that matches no rule is refused with `no rule matched` (the engine answers an empty `{}`, which said nothing about why).
+
 ## [0.4.0]
 
 - Renamed: the plugin is **Decision Tables** (`hongb.decisiontables`; a plugin name reads one-word in tool names), once Zen Rules (`hongb.zenrules`). The kind is now `hongb.decisiontables.rules` and the agent tools `hongb__decisiontables__rules__*`; a thing of the old kind has to be made anew (its folders are the only state).

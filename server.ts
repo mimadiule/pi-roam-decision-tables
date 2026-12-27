@@ -10,7 +10,7 @@ import { open, readdir, readFile, rename, stat, unlink } from "node:fs/promises"
 import { join } from "node:path";
 import { arr, defineFacet, invalid } from "@earendil-works/pi-roam/v1";
 import { thingServer } from "@earendil-works/pi-roam/v1/server";
-import { type ZenDecision, ZenEngine } from "@gorules/zen-engine";
+import { type ZenDecision, ZenEngine, type ZenEngineResponse } from "@gorules/zen-engine";
 import { type FileRow, FolderPath, RulesKind, splitPath } from "./contract.ts";
 import { decisionTablesPlugin } from "./plugin.ts";
 
@@ -226,7 +226,7 @@ export default defineFacet((host) => {
 						text = await readFile(path, "utf8");
 						info = await stat(path);
 					} catch (error) {
-						throw invalid("args", `cannot read ${name}: ${(error as Error).message}`);
+						throw invalid("args", `cannot read ${path}: ${(error as Error).message}`);
 					}
 					return { jdm: text, mtime: info.mtimeMs };
 				},
@@ -272,12 +272,17 @@ export default defineFacet((host) => {
 					if (typeof input !== "object" || input === null || Array.isArray(input)) {
 						throw invalid("args", fix);
 					}
+					let answer: ZenEngineResponse;
 					try {
-						const answer = await decision.evaluate(input);
-						return { result: JSON.stringify(answer.result) };
+						answer = await decision.evaluate(input, { trace: true });
 					} catch (error) {
 						throw invalid("args", `the rule fails on this input: ${(error as Error).message}`);
 					}
+					// No rule firing answers an empty `{}` — the trace alone says so (every node's `traceData` is null).
+					if (!Object.values(answer.trace ?? {}).some((node) => node.traceData !== null)) {
+						throw invalid("args", "no rule matched: the tables fire no rule on this input");
+					}
+					return { result: JSON.stringify(answer.result) };
 				},
 			};
 		},

@@ -32,8 +32,8 @@ export const FileName = str({ min: 7, max: 255, pattern: '^[^\\\\/:*?"<>|]+\\.js
 /** A folder's path on the machine the server runs on. */
 export const FolderPath = str({ min: 1, max: 1024 });
 
-/** A rule file's full path: a folder's path, the separator, a `.json` leaf. */
-export const FilePath = str({ min: 1, max: 2048, pattern: ".*[\\\\/]\\S+\\.json$" });
+/** A rule file's full path: a folder's path, the separator, a `.json` leaf (its characters as `FileName` allows). */
+export const FilePath = str({ min: 1, max: 2048, pattern: '.*[\\\\/][^\\\\/:*?"<>|]+\\.json$' });
 
 /** Splits a file's path into its folder and name (the separator is the platform's). */
 export function splitPath(path: string): { folder: string; name: string } {

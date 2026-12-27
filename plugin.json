@@ -1,7 +1,7 @@
 {
 	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
 	"name": "hongb.decisiontables",
-	"version": "0.4.0",
+	"version": "0.4.1",
 	"title": "Decision Tables",
 	"description": "Decision Tables: business rules as GoRules ZEN JDM decisions (JSON files in folders) for Pi Roam — view them as decision tables, evaluate them, and let agents edit them; the zen-engine validates everything."
 }

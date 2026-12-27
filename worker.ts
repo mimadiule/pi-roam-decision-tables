@@ -133,8 +133,8 @@ function evaluate() {
 		name: "evaluate",
 		description:
 			`Evaluates a rule file (${RULES_FROM}; \`path\`) against \`input\`, the text of a JSON object. Answers ` +
-			"`{ result }`: the decision's result as JSON text. A rule that does not compile or fails on the input is " +
-			"refused with its error.",
+			"`{ result }`: the decision's result as JSON text. A rule that does not compile, matches no rule, or fails " +
+			"on the input is refused with its error.",
 		parameters: obj({ rules: RulesId, path: FilePath, input: str() }),
 		structuredOutputSchema: obj({ result: str() }),
 		execute: async ({ rules, path, input }, _api, context) =>

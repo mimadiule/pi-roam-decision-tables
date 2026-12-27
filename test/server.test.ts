@@ -122,6 +122,22 @@ it("refuses a folder that isn't one, a write outside the folders, and a write th
 	});
 });
 
+it("reads, writes and evaluates a file whose name has a space, and names a file it cannot read", async () => {
+	const rules = await pointed();
+	const ann = await k.person("Ann");
+	const spaced = join(folder, "my rule.json");
+	await k.holding(ann, k.pi, rules, async (ref, ctx) => {
+		await ref.writeText!({ path: spaced, jdm: RULE }, ctx);
+		await until(ref.files!, (files) => files.some((row) => row.name === "my rule.json"), within("the listing", ctx));
+		const read = await ref.readText!({ path: spaced }, ctx);
+		assert.equal(read.jdm, RULE);
+		const answered = await ref.evaluate!({ path: spaced, input: '{"count":42}' }, ctx);
+		assert.deepEqual(JSON.parse(answered.result), { size: "big" });
+		await assert.rejects(ref.evaluate!({ path: spaced, input: '{"count":5}' }, ctx), /no rule matched/);
+		await assert.rejects(ref.readText!({ path: join(folder, "gone.json") }, ctx), /cannot read .*gone\.json/);
+	});
+});
+
 it("lets a Viewer read and evaluate, not write or set the folders", async () => {
 	const rules = await pointed();
 	const ann = await k.person("Ann");
